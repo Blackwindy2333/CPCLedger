@@ -201,7 +201,7 @@ namespace PartyLedger.UI
             _tree.ShowPlusMinus = false;
             _tree.ShowRootLines = false;
             _tree.ShowNodeToolTips = false;
-            _tree.ItemHeight = 38;
+            _tree.ItemHeight = Theme.ScalePixels(_tree, 38);
             _tree.Indent = 0;
             _tree.Padding = new Padding(0, 6, 0, 0);
             _tree.AfterSelect += TreeAfterSelect;
@@ -231,11 +231,18 @@ namespace PartyLedger.UI
             _status.ForeColor = Theme.TextMain;
             _status.Font = new Font(Theme.BaseFont.FontFamily, 9F, FontStyle.Regular);
             _status.Padding = new Padding(8, 0, 8, 0);
+            // StatusStrip 自带的高 DPI 适配不会放大工具项的固定高度：
+            // 字体已是 32px 时默认高度仍为 22px / 12px，文字会被裁成一条。
+            // 关闭自动尺寸并给出 96 DPI 设计值，由 WinForms 原生自动缩放换算。
+            _status.AutoSize = false;
+            // 这里是 96 DPI 逻辑尺寸：WinForms 原生自动缩放会把它们换算到当前 DPI。
+            _status.Height = 28;
 
             ToolStripStatusLabel[] labels = new ToolStripStatusLabel[] { _statusMembers, _statusDues, _statusRemind, _statusReady };
             foreach (var lab in labels)
             {
                 lab.AutoSize = false;
+                lab.Height = 22;
                 lab.TextAlign = ContentAlignment.MiddleLeft;
                 lab.ForeColor = Theme.TextMain;
                 _status.Items.Add(lab);

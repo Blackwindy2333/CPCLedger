@@ -31,24 +31,46 @@ namespace PartyLedger.UI
             form.Font = BaseFont;
             form.BackColor = WindowBack;
             form.ForeColor = TextMain;
-            form.Load += OnFormLoadScale;
+            // 创建句柄时把自动缩放基线固定到 96 DPI。此时窗体的子控件已经由
+            // 构造函数全部建立，随后 WinForms 会在首次布局中按基线对比当前
+            // DPI 并原生完成一次性缩放；不要在 Load 里再用当前 DPI 回写基线，
+            // 否则 AutoSize / TableLayoutPanel 会二次重排，出现说明标签高度为 0。
+            form.HandleCreated += OnFormHandleCreated;
         }
 
-        private static void OnFormLoadScale(object sender, EventArgs e)
+        private static void OnFormHandleCreated(object sender, EventArgs e)
         {
             var form = sender as Form;
             if (form == null) return;
-            form.Load -= OnFormLoadScale;
+            form.HandleCreated -= OnFormHandleCreated;
             ScaleFormForDpi(form);
         }
 
         public static void ScaleFormForDpi(Form form)
         {
+            if (form == null) return;
             int dpi = form.DeviceDpi;
             if (dpi <= 96) return;
-            SizeF current = form.CurrentAutoScaleDimensions;
-            if (current.Width <= 0f || current.Height <= 0f) return;
-            form.AutoScaleDimensions = new SizeF(current.Width * 96f / dpi, current.Height * 96f / dpi);
+            // Microsoft YaHei 9pt 在 96 DPI 下的 WinForms 字体缩放基线。
+            // 使用固定基线，保证控件创建前就能确定缩放比例，由 WinForms
+            // 原生 AutoScaleMode.Font 完成一次性缩放。
+            form.AutoScaleDimensions = new SizeF(7f, 15.5f);
+        }
+
+        /// <summary>把按 96 DPI 设计的像素度量换算到控件当前显示器的 DPI。</summary>
+        public static int ScalePixels(Control control, int pixelsAt96)
+        {
+            if (control == null) return pixelsAt96;
+            int dpi = control.DeviceDpi;
+            if (dpi <= 96) return pixelsAt96;
+            return (int)Math.Round(pixelsAt96 * (dpi / 96f), MidpointRounding.AwayFromZero);
+        }
+
+        /// <summary>无父控件的列/工具项（如 DataGridViewColumn）按当前 WinForms DPI 换算。</summary>
+        public static int ScalePixels(int pixelsAt96)
+        {
+            using (var probe = new Control())
+                return ScalePixels(probe, pixelsAt96);
         }
 
         public static void ApplyDialogForm(Form form, string title, int width, int height)
@@ -86,8 +108,12 @@ namespace PartyLedger.UI
             g.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             g.MultiSelect = false;
             g.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-            g.ColumnHeadersHeight = 28;
-            g.RowTemplate.Height = 24;
+            // 这两项是 WinForms AutoScaleMode.Font 不会自动换算的像素属性；
+            // 不换算会导致表头和大字号单元格文字被裁掉、只剩字形上半部。
+            // 36 逻辑像素可容纳 9pt 粗体表头在 200% 下的两行文字（如较长列名），
+            // 又不至于让高 DPI 表头过于空旷。
+            g.ColumnHeadersHeight = ScalePixels(g, 36);
+            g.RowTemplate.Height = ScalePixels(g, 24);
             g.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.None;
             g.EnableHeadersVisualStyles = false;
             g.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(168, 28, 32);
@@ -99,6 +125,30 @@ namespace PartyLedger.UI
             g.DefaultCellStyle.SelectionBackColor = Color.FromArgb(255, 228, 230);
             g.DefaultCellStyle.SelectionForeColor = Color.FromArgb(120, 10, 16);
             g.ShowCellToolTips = true;
+            // 固定列宽在构造时按 96 DPI 的逻辑宽度换算；表头字体、字距和内边距在
+            // 高 DPI 下更宽，个别短列（如“主持人”“应到人数”）仍可能差几个像素而被迫
+            // 竖排。首次创建句柄时以 WinForms 实际测量出的表头首选宽度兜底，只放大
+            // 窄于首选宽度的固定列，不干预 Fill 列的数据分配（列加入和首次可见
+            // 都发生在构造/显示阶段，构造时字体测量尚未稳定，因此在首次显示后校正）。
+            g.VisibleChanged += delegate
+            {
+                if (!g.Visible || g.IsDisposed) return;
+                // 首次显示后在消息循环中按真实首选宽度校正一次；构造期（句柄创建前）
+                // 表头字体的实际测量尚不可用。
+                if (g.IsHandleCreated)
+                    g.BeginInvoke((MethodInvoker)delegate
+                    {
+                        if (g.IsDisposed) return;
+                        foreach (DataGridViewColumn column in g.Columns)
+                        {
+                            if (!column.Visible || column.AutoSizeMode != DataGridViewAutoSizeColumnMode.None)
+                                continue;
+                            int preferredWidth = column.HeaderCell.PreferredSize.Width;
+                            if (column.Width < preferredWidth)
+                                column.Width = preferredWidth;
+                        }
+                    });
+            };
         }
 
         public static DataGridViewTextBoxColumn TextCol(string prop, string header, float fillWeight,
@@ -111,7 +161,7 @@ namespace PartyLedger.UI
                 HeaderText = header,
                 AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
                 FillWeight = fillWeight,
-                MinimumWidth = 50
+                MinimumWidth = ScalePixels(56)
             };
             c.DefaultCellStyle.Alignment = align;
             if (!string.IsNullOrEmpty(format)) c.DefaultCellStyle.Format = format;
@@ -127,7 +177,9 @@ namespace PartyLedger.UI
                 DataPropertyName = prop,
                 HeaderText = header,
                 AutoSizeMode = DataGridViewAutoSizeColumnMode.None,
-                Width = width
+                // DataGridViewColumn.Width 属于 AutoScaleMode.Font 不会自动换算的
+                // 像素属性；固定列若不换算，200% 下仅相当于原来一半宽度，表头逐字换行。
+                Width = ScalePixels(width)
             };
             c.DefaultCellStyle.Alignment = align;
             return c;
@@ -142,7 +194,7 @@ namespace PartyLedger.UI
                 HeaderText = header,
                 AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
                 FillWeight = fillWeight,
-                MinimumWidth = 50
+                MinimumWidth = ScalePixels(56)
             };
         }
 

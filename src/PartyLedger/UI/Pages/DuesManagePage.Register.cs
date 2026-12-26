@@ -163,7 +163,7 @@ namespace PartyLedger.UI
             colName.DataPropertyName = "MemberName";
             colName.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
             colName.FillWeight = 1.7f;
-            colName.MinimumWidth = 70;
+            colName.MinimumWidth = Theme.ScalePixels(70);
             colName.ReadOnly = true;
             colName.SortMode = DataGridViewColumnSortMode.NotSortable;
 
@@ -173,7 +173,7 @@ namespace PartyLedger.UI
             _colTransfer.DataPropertyName = "TransferText";
             _colTransfer.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
             _colTransfer.FillWeight = 0.9f;
-            _colTransfer.MinimumWidth = 66;
+            _colTransfer.MinimumWidth = Theme.ScalePixels(66);
             _colTransfer.ReadOnly = true;
             _colTransfer.SortMode = DataGridViewColumnSortMode.NotSortable;
 
@@ -183,7 +183,7 @@ namespace PartyLedger.UI
             _colAmount.DataPropertyName = "AmountText";
             _colAmount.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
             _colAmount.FillWeight = 1.6f;
-            _colAmount.MinimumWidth = 110;
+            _colAmount.MinimumWidth = Theme.ScalePixels(110);
             _colAmount.ReadOnly = false;
             _colAmount.SortMode = DataGridViewColumnSortMode.NotSortable;
             _colAmount.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
@@ -195,7 +195,7 @@ namespace PartyLedger.UI
             _colIsPaid.DataPropertyName = "IsPaid";
             _colIsPaid.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
             _colIsPaid.FillWeight = 0.85f;
-            _colIsPaid.MinimumWidth = 68;
+            _colIsPaid.MinimumWidth = Theme.ScalePixels(68);
             _colIsPaid.ReadOnly = false;
             _colIsPaid.SortMode = DataGridViewColumnSortMode.NotSortable;
 
@@ -205,7 +205,7 @@ namespace PartyLedger.UI
             _colStatusPreview.DataPropertyName = "StatusPreview";
             _colStatusPreview.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
             _colStatusPreview.FillWeight = 0.9f;
-            _colStatusPreview.MinimumWidth = 80;
+            _colStatusPreview.MinimumWidth = Theme.ScalePixels(80);
             _colStatusPreview.ReadOnly = true;
             _colStatusPreview.SortMode = DataGridViewColumnSortMode.NotSortable;
             _colStatusPreview.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
@@ -216,7 +216,7 @@ namespace PartyLedger.UI
             _colRemarkHint.DataPropertyName = "RemarkHint";
             _colRemarkHint.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
             _colRemarkHint.FillWeight = 2.8f;
-            _colRemarkHint.MinimumWidth = 150;
+            _colRemarkHint.MinimumWidth = Theme.ScalePixels(150);
             _colRemarkHint.ReadOnly = true;
             _colRemarkHint.SortMode = DataGridViewColumnSortMode.NotSortable;
 

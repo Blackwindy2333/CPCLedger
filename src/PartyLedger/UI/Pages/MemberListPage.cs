@@ -373,8 +373,14 @@ namespace PartyLedger.UI
             _dgvMembers.Columns.Add(Theme.TextCol("AdminDuty", "行政职务", 66F));
             _dgvMembers.Columns.Add(Theme.TextCol("WorkUnitAddress", "单位地址", 108F));
             _dgvMembers.Columns.Add(Theme.TextCol("JoinDate", "入党时间", 76F, DataGridViewContentAlignment.MiddleCenter));
-            _dgvMembers.Columns.Add(Theme.TextCol("JoinBranchDate", "进入本支部日期", 82F, DataGridViewContentAlignment.MiddleCenter));
-            _dgvMembers.Columns.Add(Theme.TextCol("LeaveBranchDate", "转出本支部日期", 82F, DataGridViewContentAlignment.MiddleCenter));
+            // 两个日期列标题均为 7 个汉字；除权重外再给最低列宽兜底，避免高 DPI
+            // 下表头被折成“前 6 字 + 尾字”两行。
+            var colJoinBranch = Theme.TextCol("JoinBranchDate", "进入本支部日期", 120F, DataGridViewContentAlignment.MiddleCenter);
+            colJoinBranch.MinimumWidth = Theme.ScalePixels(116);
+            _dgvMembers.Columns.Add(colJoinBranch);
+            var colLeaveBranch = Theme.TextCol("LeaveBranchDate", "转出本支部日期", 120F, DataGridViewContentAlignment.MiddleCenter);
+            colLeaveBranch.MinimumWidth = Theme.ScalePixels(116);
+            _dgvMembers.Columns.Add(colLeaveBranch);
             _dgvMembers.Columns.Add(Theme.TextCol("MonthDues", "本月党费", 62F, DataGridViewContentAlignment.MiddleCenter));
             _dgvMembers.Columns.Add(Theme.TextCol("Remark", "备注", 100F));
             _dgvMembers.CellFormatting += MainGridFormatting;
@@ -449,8 +455,8 @@ namespace PartyLedger.UI
                 Margin = new Padding(0)
             };
             Theme.StyleGrid(_dgvProfile);
-            _dgvProfile.ColumnHeadersHeight = 26;
-            _dgvProfile.RowTemplate.Height = 26;
+            _dgvProfile.ColumnHeadersHeight = Theme.ScalePixels(_dgvProfile, 26);
+            _dgvProfile.RowTemplate.Height = Theme.ScalePixels(_dgvProfile, 26);
             _dgvProfile.Columns.Add(Theme.FixedTextCol("Item", "项目", 140, DataGridViewContentAlignment.MiddleLeft));
             _dgvProfile.Columns.Add(Theme.TextCol("Value", "内容", 100F));
             _dgvProfile.Columns[0].DefaultCellStyle.BackColor = Color.FromArgb(248, 249, 251);

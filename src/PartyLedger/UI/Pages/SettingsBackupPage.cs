@@ -360,6 +360,10 @@ namespace PartyLedger.UI
             var tb = new TextBox
             {
                 Width = width,
+                MinimumSize = new Size(width, 0),
+                // 单行 TextBox 默认 AutoSize=true：放入 AutoSize 的 TableLayoutPanel 后
+                // 高 DPI 原生缩放时会被按首选宽度压成 Width=0，输入框完全不可见。
+                AutoSize = false,
                 Margin = new Padding(0, 6, 0, 4)
             };
             if (maxLength > 0) tb.MaxLength = maxLength;

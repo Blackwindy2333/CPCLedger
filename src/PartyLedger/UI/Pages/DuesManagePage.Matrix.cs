@@ -140,7 +140,7 @@ namespace PartyLedger.UI
             _matrixGrid.ReadOnly = true;
             _matrixGrid.AutoGenerateColumns = false;
             _matrixGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.None;
-            _matrixGrid.ColumnHeadersHeight = 32;
+            _matrixGrid.ColumnHeadersHeight = Theme.ScalePixels(_matrixGrid, 32);
             _matrixGrid.AllowUserToOrderColumns = false;
             _matrixGrid.ScrollBars = ScrollBars.Both;
 
@@ -161,8 +161,8 @@ namespace PartyLedger.UI
                 c.HeaderText = (i + 1).ToString(CultureInfo.InvariantCulture) + "月";
                 c.DataPropertyName = prop;
                 c.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-                c.Width = 50;
-                c.MinimumWidth = 40;
+                c.Width = Theme.ScalePixels(50);
+                c.MinimumWidth = Theme.ScalePixels(40);
                 c.SortMode = DataGridViewColumnSortMode.NotSortable;
                 c.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
                 _matrixGrid.Columns.Add(c);

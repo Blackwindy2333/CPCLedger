@@ -397,7 +397,7 @@ namespace PartyLedger.UI
             DataGridViewContentAlignment align, int minWidth, string format = null)
         {
             DataGridViewTextBoxColumn col = Theme.TextCol(prop, header, fillWeight, align, format);
-            col.MinimumWidth = minWidth;
+            col.MinimumWidth = Theme.ScalePixels(minWidth);
             col.SortMode = DataGridViewColumnSortMode.NotSortable;
             return col;
         }

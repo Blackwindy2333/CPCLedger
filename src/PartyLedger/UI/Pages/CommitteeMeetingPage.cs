@@ -282,21 +282,21 @@ namespace PartyLedger.UI
             var cStart = Theme.FixedTextCol("StartTime", "会议时间", 126);
             cStart.DefaultCellStyle.Format = "yyyy-MM-dd HH:mm";
             var cTitle = Theme.TextCol("Title", "会议名称", 150F);
-            cTitle.MinimumWidth = 110;
+            cTitle.MinimumWidth = Theme.ScalePixels(110);
             var cExpanded = Theme.FixedTextCol("ExpandedText", "扩大会", 54, DataGridViewContentAlignment.MiddleCenter);
             var cStatus = Theme.FixedTextCol("Status", "状态", 62, DataGridViewContentAlignment.MiddleCenter);
             cStatus.DefaultCellStyle.Font = _fontBold;
             var cHost = Theme.FixedTextCol("HostName", "主持人", 60);
             var cRecorder = Theme.FixedTextCol("RecorderName", "记录人", 62);
-            var cExpected = Theme.FixedTextCol("ExpectedCount", "应到人数", 48, DataGridViewContentAlignment.MiddleCenter);
-            var cActual = Theme.FixedTextCol("ActualCount", "实到人数", 48, DataGridViewContentAlignment.MiddleCenter);
-            var cAbsent = Theme.FixedTextCol("AbsentCount", "缺席人数", 48, DataGridViewContentAlignment.MiddleCenter);
+            var cExpected = Theme.FixedTextCol("ExpectedCount", "应到人数", 64, DataGridViewContentAlignment.MiddleCenter);
+            var cActual = Theme.FixedTextCol("ActualCount", "实到人数", 64, DataGridViewContentAlignment.MiddleCenter);
+            var cAbsent = Theme.FixedTextCol("AbsentCount", "缺席人数", 64, DataGridViewContentAlignment.MiddleCenter);
             var cPresent = Theme.TextCol("PresentNames", "出席人员", 140F);
-            cPresent.MinimumWidth = 70;
+            cPresent.MinimumWidth = Theme.ScalePixels(70);
             var cAbsentText = Theme.TextCol("AbsentText", "缺席及原因", 124F);
-            cAbsentText.MinimumWidth = 70;
+            cAbsentText.MinimumWidth = Theme.ScalePixels(90);
             var cTopics = Theme.TextCol("Topics", "议题", 200F);
-            cTopics.MinimumWidth = 100;
+            cTopics.MinimumWidth = Theme.ScalePixels(100);
 
             _dgv.Columns.AddRange(new DataGridViewColumn[]
             {
