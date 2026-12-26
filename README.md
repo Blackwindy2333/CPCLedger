@@ -81,17 +81,21 @@ $vstest  = 'D:\Microsoft Visual Studio\18\Community\Common7\IDE\Extensions\TestP
 
 ### 5.1 交付测试结果
 
-{{TEST_SUMMARY}}
+- **验证时间与环境**：2026-12-26，Windows 11（Windows NT 10.0.26300.0）、Visual Studio 18 Community MSBuild、.NET Framework 4.8、xUnit 2.9.2。
+- **Debug | x86**：标准 MSBuild 构建 exit 0、0 个编译错误（测试工程有 38 条 xUnit 分析器风格告警，产品工程无告警）；`vstest.console.exe` 全量运行 `测试总数: 67 / 通过数: 67 / 失败数: 0`，总时间 24.3227 秒，exit 0。
+- **Release | x86**：`build.cmd -RunTests -NoPause` exit 0（构建 Release x86 → 交付自检 → `vstest`），`测试总数: 67 / 通过数: 67 / 失败数: 0`，总时间 23.8724 秒。
+- **覆盖范围**：计划 §14.2 的 A1–A20、B21–B30、C31–C40、D41–D49、E50–E56 共 56 组全部自动化覆盖。实际 67 个测试方法 = A 组 20 + B/C 组 20 + D 组 Excel 8 + D49 Word 10 + E 组安全/备份 6 + E56 STA 冒烟 1 + 主程序回归 2。测试使用独立临时目录与临时 SQLite 库；恢复测试以可注入回调代替真实重启。
+- 完整命令、耗时、Release 自检、两次干净启动的日志与数据库核验结果见[验证记录](docs/验证记录.md)。
 
 测试覆盖（按计划 §14.2 编号）：
 
 | 组 | 编号 | 范围 | 测试文件 |
 |---|---|---|---|
-| A | 1–20 | 党员校验/删除、党费三态与保存、汇总、连续未缴、提醒、密码 | `TestA_*.cs` |
-| B | 21–30 | 支委会/活动校验保存、出席带入、统计、评议 | `TestBC_*.cs` |
-| C | 31–40 | 两账余额、超结余、分类、年度结余指标与导出数据 | `TestBC_*.cs` |
-| D | 41–49 | Excel 各工作簿/工作表列头、党员导入预览与错误、Word 双版式与字体 | `TestD_*.cs` |
-| E | 50–56 | 备份命名/清理/校验/恢复、日志清理与脱敏、红线静态检查、7 页与对话框 STA 冒烟 | `TestE_*.cs` |
+| A | 1–20 | 党员校验/删除、党费三态与保存、汇总、连续未缴、提醒、密码 | `TestA_MemberDuesTests.cs` |
+| B | 21–30 | 支委会/活动校验保存、出席带入、统计、评议 | `TestBC_ActivityFundTests.cs` |
+| C | 31–40 | 两账余额、超结余、分类、年度结余指标与导出数据 | `TestBC_ActivityFundTests.cs` |
+| D | 41–49 | Excel 各工作簿/工作表列头、党员导入预览与错误、Word 双版式与字体 | `TestD_ExcelWordTests.cs`、`D_Word_WordExportTests.cs` |
+| E | 50–56 | 备份命名/清理/校验/恢复、日志清理与脱敏、红线静态检查、7 页与对话框 STA 冒烟 | `TestE_BackupUiTests.cs`、`E_UiSmokeTests.cs` |
 
 ## 6. 发布与 Win7 交付
 
@@ -102,12 +106,17 @@ $vstest  = 'D:\Microsoft Visual Studio\18\Community\Common7\IDE\Extensions\TestP
 
 ### 6.1 本次交付验证记录
 
-{{RELEASE_SUMMARY}}
+- **Release x86**：`build.cmd -RunTests -NoPause` 完成 Release x86 构建、交付自检与测试（exit 0），`PartyLedger.exe` 721,408 字节，生成时间 2026-12-26 20:39:29；PE Machine=0x014C、目标框架 v4.8；`verify-release.ps1 -Platform x86` 的 20 项必需文件、绑定重定向、PerMonitorV2 与 Win7 manifest 检查全部通过。
+- **Release x64**：`build.cmd -BuildX64 -NoPause` 构建成功（exit 0），`PartyLedger.exe` 720,896 字节，生成时间 2026-12-26 20:39:24；PE Machine=0x8664、目标框架 v4.8；`verify.cmd x64` 的 20 项文件与配置检查全部通过。
+- **干净目录首启（Release x86 最终产物，24 个文件、32,186,906 字节）**：复制到 `%TEMP%\PartyLedger-CleanVerify` 后启动，标题为“党员台账管理系统”、进程存活且响应；未出现 `Attachments` 目录，未生成自动备份。`Data\party.db` 139,264 字节，`PRAGMA integrity_check=ok`、`user_version=1`、10 张业务表；预置 `AppSetting=23`、`ActivityTypeDict=9`、`FundCategory=22`，其余业务表均 0 行。日志包含目标框架、`64bit进程 = False`、干净目录 `BaseDir`、“数据库初始化完成，user_version=1”“首次新建数据库跳过自动备份”“主窗体显示，应用启动完成”，WARN/ERROR/FATAL 为 0。
+- **干净目录第二次启动**：`Backup\auto_20261226_204044.db` 自动生成（139,264 字节，`integrity_check=ok`、`user_version=1`）；日志记录创建自动备份成功及主窗体启动完成，WARN/ERROR/FATAL 为 0。两次验证后均按准确 PID 结束测试进程。
+- **验证边界**：本机未对真实 Windows 7 SP1 或 Microsoft Office/WPS 图形界面做人工验收；导出由 OpenXML/ClosedXML 解析与结构断言验证。干净目录验证确认启动、目录、种子库、日志和自动备份，未进行逐页人工点击走查。
+- 逐步证据与日志摘录见[验证记录](docs/验证记录.md)。
 
 ## 7. 数据与隐私
 
 - 数据库文件：`Data\party.db`；自动备份：`Backup\auto_yyyyMMdd_HHmmss.db`；手动备份默认 `manual_yyyyMMdd_HHmmss.db`；恢复前保护 `safety_beforeRestore_*.db`；通用备份 `PartyLedgerBackup_*.db`。**只有 `auto_*.db` 会按设置份数自动清理**。
-- 程序目录必须可写；建议解压/拷贝到非 Program Files 的普通目录。WAL 模式运行时不要手工移动/覆盖数据库；使用界面备份恢复。
+- 程序目录必须可写；建议解压/拷贝到非 Program Files 的普通目录。数据库使用 `Journal Mode=Delete`、`Synchronous=Full`、`Pooling=False`（非 WAL），运行中不要手工移动/覆盖数据库；请在关闭程序后复制数据文件，或使用界面备份恢复。
 - 默认无启动密码，可在设置中启用；列表身份证默认脱敏；日志不写完整身份证。导出的完整名单 Excel 属于敏感文件，请妥善保管并按单位规定传递。
 - 病态/损坏备份会被拒绝且不改当前库；恢复失败自动用安全备份回滚。重要操作前建议额外做手动备份并把备份复制到另一个磁盘。
 
@@ -122,4 +131,3 @@ $vstest  = 'D:\Microsoft Visual Studio\18\Community\Common7\IDE\Extensions\TestP
 ## 9. 许可
 
 见仓库 [LICENSE](LICENSE)。本系统为内部党务台账辅助工具；涉及党员个人信息与财务数据，请遵循所在党组织的保密与档案管理制度。
-

@@ -1,6 +1,6 @@
 # 党员台账管理系统 · Windows 7 SP1 部署手册
 
-> 适用版本：v1.0.0（规划文档 v2.0，2026-12-26）
+> 适用版本：v2.0.0（2026-12-26）
 > 交付形态：免安装绿色文件夹，双击 `PartyLedger.exe` 运行；目标平台为 .NET Framework 4.8 x86（可在 32/64 位 Windows 7 SP1 上运行，也兼容 Windows 10/11）。
 
 > **诚实验证声明**：本项目在 Windows 11 开发机上完成编译、自动化测试与干净目录启动验证。**本机没有 Windows 7 SP1 实机，未在 Win7 实机上运行过**；Win7 兼容性依据 `v4.8` 目标框架、x86 进程、无 Win8+ API、无 DPI manifest 节点及 Windows 7 `supportedOS` GUID 等静态约束与 Win11 实测推断。正式启用前，请在目标机按本文第一、三、五节逐项自检。
@@ -121,7 +121,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify-release.ps1
 
 ### 4.3 本次开发机构建与自检记录
 
-见 README「构建、测试与验证记录」一节（本文不预先写未实际执行的结果）。
+见 [README 的“交付测试结果”与“本次交付验证记录”](../README.md#51-交付测试结果)及[验证记录](验证记录.md)（本文不预先写未实际执行的结果）。
 
 ---
 
@@ -179,7 +179,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify-release.ps1
 
 ## 八、验收边界与未验证事项
 
-- **本开发机为 Windows 11，已完成**：Release x86/x64 构建与打包自检（实际结果见 README）、56 组自动化测试、Win11 干净临时目录的两次启动及导出验证（实际结果见 README）。
+- **本开发机为 Windows 11，已完成**：Release x86/x64 构建与打包自检、覆盖计划 56 组的 67 个自动化测试（含 Excel/Word 导出程序化解析）、Win11 干净临时目录的两次启动验证。实际结果、时间与证据见 [README](../README.md)及[验证记录](验证记录.md)。
 - **未完成/需目标机验证**：Windows 7 SP1 实机上的首次部署、补丁安装、图形界面显示与打印效果。需由使用单位在目标 Win7 机器按本手册第一、三、五节自检并留存记录。
 - 未进行 Microsoft Office/WPS 各版本的逐一兼容性测试；导出文件为标准 OOXML，如遇特定版本显示差异请升级查看软件或换用 WPS/Office 验证。
 
