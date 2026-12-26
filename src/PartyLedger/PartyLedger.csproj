@@ -18,9 +18,11 @@
     <CodePage>65001</CodePage>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <RestoreProjectStyle>PackageReference</RestoreProjectStyle>
-    <!-- 经典 .NET Framework 工程：禁止旧 NuGet.targets 自动推导 RID（否则 MSBuild 18 要求 project.assets.json 含 win-x86 目标）。
+    <!-- 经典 .NET Framework 工程配合 VS MSBuild 18：旧 NuGet.targets 会按 PlatformTarget 推导
+         NuGetRuntimeIdentifier=win-x86/win-x64，故在此显式声明两个 RID，使还原出的 project.assets.json
+         同时包含 net48/win-x86 与 net48/win-x64 目标（保留 NuGet 程序集复制本地，交由 NuGet 目标正常复制）。
          SQLite.Interop.dll 由 Stub.System.Data.SQLite.Core.NetFramework 自带 targets 复制。 -->
-    <CopyNuGetImplementations>false</CopyNuGetImplementations>
+    <RuntimeIdentifiers>win-x86;win-x64</RuntimeIdentifiers>
     <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|x86' ">
