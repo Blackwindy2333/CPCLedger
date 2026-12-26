@@ -19,7 +19,9 @@ namespace PartyLedger.Utils
         }
         public static double ToDbExact(decimal value) { return (double)value; }
         public static object ToDbExactNullable(decimal? value) { return value.HasValue ? (object)(double)value.Value : DBNull.Value; }
-        public static string FormatDues(decimal v) { return v.ToString("0.##", CultureInfo.InvariantCulture); }
+        // v2.0 党费金额手工录入、不舍入：不能使用 "0.##"（.NET 自定义格式会四舍五入到两位小数）。
+        // 自定义 0.############... 只去掉无效尾零，保留输入的小数位精度（如 12.345 显示为 12.345）。
+        public static string FormatDues(decimal v) { return v.ToString("0.############################", CultureInfo.InvariantCulture); }
         public static string FormatDuesNullable(decimal? v) { return v.HasValue ? FormatDues(v.Value) : ""; }
         public static string FormatMoney2(decimal v) { return v.ToString("0.00", CultureInfo.InvariantCulture); }
         public static string Percent(decimal ratio) { return (ratio * 100m).ToString("0.0", CultureInfo.InvariantCulture) + "%"; }

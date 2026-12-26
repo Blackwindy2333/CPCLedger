@@ -22,6 +22,8 @@ namespace PartyLedger.Core
         public static string LogsDir { get { return Path.Combine(BaseDir, "Logs"); } }
         public static string ExportDir { get { return Path.Combine(BaseDir, "Export"); } }
         public static string DbFile { get { return Path.Combine(DataDir, "party.db"); } }
+        /// <summary>与 DbFile 等价的兼容别名。</summary>
+        public static string DatabaseFile { get { return DbFile; } }
 
         public static void EnsureDirectories()
         {

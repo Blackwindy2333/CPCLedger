@@ -285,6 +285,8 @@ namespace PartyLedger.Services
                 {
                     cell.StatusText = "未录入";
                     cell.AmountDisplay = "";
+                    // 年度汇总口径：未标“/”的未录入月同样计入未缴月数（Paid + Unpaid + Slash 恒等于 12）
+                    result.UnpaidMonths++;
                 }
                 else if (r.IsSlash)
                 {
