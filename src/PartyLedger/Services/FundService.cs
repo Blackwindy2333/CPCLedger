@@ -200,7 +200,7 @@ namespace PartyLedger.Services
             if (tx.Amount <= 0m) errors.Add("收支金额必须是大于 0 的数字。");
             else if (decimal.Round(tx.Amount, 2, MidpointRounding.AwayFromZero) != tx.Amount) errors.Add("收支金额最多支持两位小数（角、分）。");
 
-            if (tx.VoucherCount < 0) errors.Add("附件张数不能为负数。");
+            if (tx.VoucherCount < 0) errors.Add("凭证/票据张数不能为负数。");
 
             if (tx.ActivityId.HasValue)
             {

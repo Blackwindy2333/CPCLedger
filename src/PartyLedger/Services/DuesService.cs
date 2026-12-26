@@ -536,6 +536,7 @@ namespace PartyLedger.Services
             string startYm = ComputeStartMonth(member);
             string prevYm = DateHelper.AddMonths(DateHelper.ToMonthDb(today), -1);
             int streak = 0;
+            bool skippedSlash = false;
             for (int i = 0; i < 600; i++)
             {
                 string ym = DateHelper.AddMonths(prevYm, -i);
@@ -543,7 +544,7 @@ namespace PartyLedger.Services
                 DuesRecord r;
                 if (byMonth.TryGetValue(ym, out r) && r != null)
                 {
-                    if (r.IsSlash) continue; // 空缺月跳过：不计入 streak、也不打断连续链条
+                    if (r.IsSlash) { skippedSlash = true; continue; } // 空缺月跳过：不计入 streak、也不打断连续链条
                     if (r.IsPaid) break;     // 已缴：连续未缴链条终止
                 }
                 streak++;
@@ -564,8 +565,9 @@ namespace PartyLedger.Services
             else info.Level = "None";
 
             info.DisplayText = string.Format(CultureInfo.InvariantCulture,
-                "连续 {0} 个统计月份未缴纳党费（月份：{1}；其中“/”空缺月份已跳过不计）。请及时核实原因并催缴或按组织程序处理。",
-                streak, string.Join("、", info.UnpaidMonthList.ToArray()));
+                "连续 {0} 个统计月份未缴纳党费（月份：{1}{2}）。请及时核实原因并催缴或按组织程序处理。",
+                streak, string.Join("、", info.UnpaidMonthList.ToArray()),
+                skippedSlash ? "；其中“/”空缺月份已跳过不计" : "");
             return info;
         }
 
