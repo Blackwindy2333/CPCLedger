@@ -1,4 +1,4 @@
-namespace PartyLedger.Models
+﻿namespace PartyLedger.Models
 {
     public static class AppSettingKeys
     {

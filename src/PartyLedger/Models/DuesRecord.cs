@@ -1,4 +1,4 @@
-using PartyLedger.Utils;
+﻿using PartyLedger.Utils;
 
 namespace PartyLedger.Models
 {
