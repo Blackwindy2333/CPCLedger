@@ -12,10 +12,10 @@ build.log
 .vs/
 
 # 运行时数据（绝不提交真实台账数据库、备份、日志、导出文件）
-Data/
-Backup/
-Logs/
-Export/
+/Data/
+/Backup/
+/Logs/
+/Export/
 src/PartyLedger/bin/
 src/PartyLedger/obj/
 tests/PartyLedger.Tests/bin/
