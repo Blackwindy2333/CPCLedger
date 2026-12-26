@@ -85,6 +85,7 @@ $vstest  = 'D:\Microsoft Visual Studio\18\Community\Common7\IDE\Extensions\TestP
 - **高 DPI 修复前基线（Debug | x86）**：标准 MSBuild 构建 exit 0、0 个编译错误；`vstest.console.exe` 全量运行 `测试总数: 67 / 通过数: 67 / 失败数: 0`，总时间 24.3227 秒，exit 0（测试工程有 38 条 xUnit 分析器风格告警，产品工程无告警）。
 - **高 DPI 修复后 Release | x86**：`build.cmd -RunTests -NoPause` exit 0（构建 Release x86 → 交付自检 → `vstest`），`测试总数: 68 / 通过数: 68 / 失败数: 0`，总时间 29.4255 秒。
 - **高 DPI 修复后 Release | x64**：`build.cmd -BuildX64 -RunTests -NoPause` exit 0（重建 Release x86 → Release x64 → 双平台交付自检 → `vstest`），`测试总数: 68 / 通过数: 68 / 失败数: 0`，总时间 29.2234 秒。交付项目位于 `D:\WorkBuddyWorkspace\PartyLedger`，绿色产物位于 `D:\WorkBuddyWorkspace\PartyLedger\src\PartyLedger\bin\x86\Release\`。
+- **交付目录最终复验（2026-12-26 21:21）**：在 `D:\WorkBuddyWorkspace\PartyLedger` 内执行 `build-release.ps1 -NoPause -BuildX64 -RunTests`，exit 0，Release x86/x64 均重新构建并通过自检，`测试总数: 68 / 通过数: 68 / 失败数: 0`，总时间 29.7466 秒；交付目录产物：x86 722,432 字节 / 21:21:07，x64 721,920 字节 / 21:21:12。
 - **覆盖范围**：计划 §14.2 的 A1–A20、B21–B30、C31–C40、D41–D49、E50–E56 共 56 组全部自动化覆盖。实际 68 个测试方法 = A 组 20 + B/C 组 20 + D 组 Excel 8 + D49 Word 10 + E 组安全/备份 6 + E56 STA 冒烟 1 + 主程序回归 2 + 高 DPI 回归 1（T57）。测试使用独立临时目录与临时 SQLite 库；恢复测试以可注入回调代替真实重启。
 - 完整命令、耗时、Release 自检、两次干净启动的日志与数据库核验结果见[验证记录](docs/验证记录.md)。
 
