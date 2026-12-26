@@ -1,4 +1,4 @@
-# 党员台账管理系统 v2.0
+﻿# 党员台账管理系统 v2.0
 
 一个面向单党支部的离线桌面台账系统：WinForms + .NET Framework 4.8 + SQLite。数据只保存在本机，不联网、不上传。覆盖党员精简档案、按月党费登记与汇总、支委会/学习活动与民主评议、党建经费与党费两本账、历年与当年结余、提醒、Excel/Word 导出导入、纯数据库备份恢复以及可选的本地启动密码。
 
@@ -77,13 +77,14 @@ $vstest  = 'D:\Microsoft Visual Studio\18\Community\Common7\IDE\Extensions\TestP
 & $vstest .\tests\PartyLedger.Tests\bin\x86\Debug\net48\PartyLedger.Tests.dll /Platform:x86 "/Logger:console;verbosity=normal"
 ```
 
-`build.cmd -RunTests -NoPause` 可在已有 Release 测试 DLL 时运行全套测试。测试使用临时目录/临时数据库，不读写真实用户数据目录。
+`build.cmd -RunTests -NoPause` 完成 Release x86 构建、交付自检并运行全套测试。测试使用临时目录/临时数据库，不读写真实用户数据目录。
 
 ### 5.1 交付测试结果
 
 - **验证时间与环境**：2026-12-26，Windows 11（Windows NT 10.0.26300.0）、Visual Studio 18 Community MSBuild、.NET Framework 4.8、xUnit 2.9.2。
 - **Debug | x86**：标准 MSBuild 构建 exit 0、0 个编译错误（测试工程有 38 条 xUnit 分析器风格告警，产品工程无告警）；`vstest.console.exe` 全量运行 `测试总数: 67 / 通过数: 67 / 失败数: 0`，总时间 24.3227 秒，exit 0。
 - **Release | x86**：`build.cmd -RunTests -NoPause` exit 0（构建 Release x86 → 交付自检 → `vstest`），`测试总数: 67 / 通过数: 67 / 失败数: 0`，总时间 23.8724 秒。
+- **交付目录复验**：完整项目复制到 `D:\WorkBuddyWorkspace\PartyLedger` 后，在该目录再次执行 `build.cmd -BuildX64 -NoPause` 与 `build.cmd -RunTests -NoPause`，均 exit 0；Release x86 全量测试 `67/67` 通过（23.8803 秒）。绿色产物位于 `D:\WorkBuddyWorkspace\PartyLedger\src\PartyLedger\bin\x86\Release\`。
 - **覆盖范围**：计划 §14.2 的 A1–A20、B21–B30、C31–C40、D41–D49、E50–E56 共 56 组全部自动化覆盖。实际 67 个测试方法 = A 组 20 + B/C 组 20 + D 组 Excel 8 + D49 Word 10 + E 组安全/备份 6 + E56 STA 冒烟 1 + 主程序回归 2。测试使用独立临时目录与临时 SQLite 库；恢复测试以可注入回调代替真实重启。
 - 完整命令、耗时、Release 自检、两次干净启动的日志与数据库核验结果见[验证记录](docs/验证记录.md)。
 
