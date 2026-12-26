@@ -295,6 +295,7 @@ namespace PartyLedger.UI
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
+            Logger.Info("主窗体显示，应用启动完成");
             if (_startupChecked) return;
             _startupChecked = true;
             RunStartupChecks();
