@@ -1,0 +1,23 @@
+# 构建产物
+bin/
+obj/
+TestResults/
+packages/
+build.log
+.build-debug.log
+.msbuild*.log
+*.trx
+*.user
+*.suo
+.vs/
+
+# 运行时数据（绝不提交真实台账数据库、备份、日志、导出文件）
+Data/
+Backup/
+Logs/
+Export/
+src/PartyLedger/bin/
+src/PartyLedger/obj/
+tests/PartyLedger.Tests/bin/
+tests/PartyLedger.Tests/obj/
+TestArtifacts/

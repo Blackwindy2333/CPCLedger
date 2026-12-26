@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Release</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">x86</Platform>
+    <ProjectGuid>{7A3F9C21-8B4E-4D1A-9E2F-3C5B8D6A1F40}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>PartyLedger</RootNamespace>
+    <AssemblyName>PartyLedger</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <TargetFrameworkProfile />
+    <FileAlignment>512</FileAlignment>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <GenerateBindingRedirectsOutputType>true</GenerateBindingRedirectsOutputType>
+    <Deterministic>true</Deterministic>
+    <LangVersion>7.3</LangVersion>
+    <CodePage>65001</CodePage>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <RestoreProjectStyle>PackageReference</RestoreProjectStyle>
+    <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|x86' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\x86\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <PlatformTarget>x86</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|x86' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\x86\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <PlatformTarget>x86</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|x64' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\x64\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <PlatformTarget>x64</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|x64' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\x64\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <PlatformTarget>x64</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Data.SQLite.Core" Version="1.0.119" />
+    <PackageReference Include="Stub.System.Data.SQLite.Core.NetFramework" Version="1.0.119" />
+    <PackageReference Include="ClosedXML" Version="0.105.1" />
+    <PackageReference Include="SixLabors.Fonts" Version="[1.0.0, 2.0.0)" />
+    <PackageReference Include="System.Memory" Version="4.5.5" />
+    <PackageReference Include="System.IO.Packaging" Version="8.0.1" />
+    <PackageReference Include="DocumentFormat.OpenXml" Version="3.1.1" />
+    <PackageReference Include="NLog" Version="5.5.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Security" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="Microsoft.CSharp" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="**\*.cs" Exclude="bin\**\*.cs;obj\**\*.cs" />
+    <Content Include="NLog.config">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\redist\vcredist_x86.exe" Condition="Exists('..\..\redist\vcredist_x86.exe')">
+      <Link>redist\vcredist_x86.exe</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <EmbeddedResource Include="Sql\V1__init.sql" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="App.config" />
+    <None Include="app.manifest" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <Target Name="CopyRbushSignedAlias" AfterTargets="Build" Condition="Exists('$(OutDir)RBush.dll')">
+    <Copy SourceFiles="$(OutDir)RBush.dll" DestinationFiles="$(OutDir)RBush.Signed.dll" />
+  </Target>
+  <Target Name="VerifyWin7Compat" AfterTargets="Build" DependsOnTargets="CopyRbushSignedAlias">
+    <Error Condition="'$(TargetFrameworkVersion)' != 'v4.8'" Text="★ 目标框架必须是 v4.8，当前是 $(TargetFrameworkVersion)。4.8.1 不支持 Win7！" />
+    <Error Condition="'$(PlatformTarget)' != 'x86' AND '$(PlatformTarget)' != 'x64'" Text="★ 平台目标必须是 x86 或 x64，当前是 $(PlatformTarget)。禁止 AnyCPU！" />
+    <Error Condition="'$(PlatformTarget)' != '$(Platform)'" Text="★ PlatformTarget（$(PlatformTarget)）必须与 Platform（$(Platform)）一致！" />
+    <Error Condition="'$(LangVersion)' != '7.3'" Text="★ LangVersion 必须锁定为 7.3，当前是 $(LangVersion)！" />
+    <Error Condition="!Exists('$(OutDir)$(Platform)\SQLite.Interop.dll')" Text="★ 缺少 $(OutDir)$(Platform)\SQLite.Interop.dll。请显式添加 Stub.System.Data.SQLite.Core.NetFramework 1.0.119。" />
+    <Error Condition="!Exists('$(OutDir)NLog.config')" Text="★ 缺少 $(OutDir)NLog.config。" />
+    <PropertyGroup>
+      <_ManifestContent>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)\app.manifest'))</_ManifestContent>
+      <_DpiKeyword>dpiaware</_DpiKeyword>
+    </PropertyGroup>
+    <Error Condition="$(_ManifestContent.ToLowerInvariant().Contains('$(_DpiKeyword)'))" Text="★ app.manifest 严禁包含任何 DPI 节点或注释！高 DPI 统一由 App.config 的 PerMonitorV2 声明。" />
+    <ItemGroup>
+      <_MustHave Include="System.Data.SQLite.dll" />
+      <_MustHave Include="$(Platform)\SQLite.Interop.dll" />
+      <_MustHave Include="ClosedXML.dll" />
+      <_MustHave Include="ClosedXML.Parser.dll" />
+      <_MustHave Include="DocumentFormat.OpenXml.dll" />
+      <_MustHave Include="DocumentFormat.OpenXml.Framework.dll" />
+      <_MustHave Include="ExcelNumberFormat.dll" />
+      <_MustHave Include="Microsoft.Bcl.HashCode.dll" />
+      <_MustHave Include="RBush.dll" />
+      <_MustHave Include="RBush.Signed.dll" />
+      <_MustHave Include="SixLabors.Fonts.dll" />
+      <_MustHave Include="System.Buffers.dll" />
+      <_MustHave Include="System.Memory.dll" />
+      <_MustHave Include="System.IO.Packaging.dll" />
+      <_MustHave Include="System.Numerics.Vectors.dll" />
+      <_MustHave Include="System.Runtime.CompilerServices.Unsafe.dll" />
+      <_MustHave Include="NLog.dll" />
+      <_MustHave Include="$(AssemblyName).exe" />
+      <_MustHave Include="$(AssemblyName).exe.config" />
+      <_MustHave Include="NLog.config" />
+    </ItemGroup>
+    <Error Condition="!Exists('$(OutDir)%(_MustHave.Identity)')" Text="★ 缺少必需输出文件: $(OutDir)%(_MustHave.Identity)。" />
+    <PropertyGroup>
+      <_ExeConfigPath>$(OutDir)$(AssemblyName).exe.config</_ExeConfigPath>
+      <_ExeConfigContent Condition="Exists('$(_ExeConfigPath)')">$([System.IO.File]::ReadAllText('$(_ExeConfigPath)'))</_ExeConfigContent>
+    </PropertyGroup>
+    <Error Condition="!$(_ExeConfigContent.Contains('bindingRedirect'))" Text="★ exe.config 缺少 bindingRedirect！" />
+    <Error Condition="!$(_ExeConfigContent.Contains('ApplicationConfigurationSection')) OR !$(_ExeConfigContent.Contains('PerMonitorV2'))" Text="★ exe.config 缺少 WinForms PerMonitorV2 配置！请检查 App.config。" />
+    <Message Importance="high" Text="✓ 构建强校验通过（v4.8 / $(Platform) / C#7.3 / 20 项必需文件 / bindingRedirect / DPI 配置）" />
+  </Target>
+</Project>
