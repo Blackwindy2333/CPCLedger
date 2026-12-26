@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Windows PowerShell 5.1 与 cmd 脚本必须保持 UTF-8 BOM + CRLF 兼容
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
