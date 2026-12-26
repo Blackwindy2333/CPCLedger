@@ -82,10 +82,10 @@ $vstest  = 'D:\Microsoft Visual Studio\18\Community\Common7\IDE\Extensions\TestP
 ### 5.1 交付测试结果
 
 - **验证时间与环境**：2026-12-26，Windows 11（Windows NT 10.0.26300.0）、Visual Studio 18 Community MSBuild、.NET Framework 4.8、xUnit 2.9.2。
-- **Debug | x86**：标准 MSBuild 构建 exit 0、0 个编译错误（测试工程有 38 条 xUnit 分析器风格告警，产品工程无告警）；`vstest.console.exe` 全量运行 `测试总数: 67 / 通过数: 67 / 失败数: 0`，总时间 24.3227 秒，exit 0。
-- **Release | x86**：`build.cmd -RunTests -NoPause` exit 0（构建 Release x86 → 交付自检 → `vstest`），`测试总数: 67 / 通过数: 67 / 失败数: 0`，总时间 23.8724 秒。
-- **交付目录复验**：完整项目复制到 `D:\WorkBuddyWorkspace\PartyLedger` 后，在该目录再次执行 `build.cmd -BuildX64 -NoPause` 与 `build.cmd -RunTests -NoPause`，均 exit 0；Release x86 全量测试 `67/67` 通过（23.8803 秒）。绿色产物位于 `D:\WorkBuddyWorkspace\PartyLedger\src\PartyLedger\bin\x86\Release\`。
-- **覆盖范围**：计划 §14.2 的 A1–A20、B21–B30、C31–C40、D41–D49、E50–E56 共 56 组全部自动化覆盖。实际 67 个测试方法 = A 组 20 + B/C 组 20 + D 组 Excel 8 + D49 Word 10 + E 组安全/备份 6 + E56 STA 冒烟 1 + 主程序回归 2。测试使用独立临时目录与临时 SQLite 库；恢复测试以可注入回调代替真实重启。
+- **高 DPI 修复前基线（Debug | x86）**：标准 MSBuild 构建 exit 0、0 个编译错误；`vstest.console.exe` 全量运行 `测试总数: 67 / 通过数: 67 / 失败数: 0`，总时间 24.3227 秒，exit 0（测试工程有 38 条 xUnit 分析器风格告警，产品工程无告警）。
+- **高 DPI 修复后 Release | x86**：`build.cmd -RunTests -NoPause` exit 0（构建 Release x86 → 交付自检 → `vstest`），`测试总数: 68 / 通过数: 68 / 失败数: 0`，总时间 29.4255 秒。
+- **高 DPI 修复后 Release | x64**：`build.cmd -BuildX64 -RunTests -NoPause` exit 0（重建 Release x86 → Release x64 → 双平台交付自检 → `vstest`），`测试总数: 68 / 通过数: 68 / 失败数: 0`，总时间 29.2234 秒。交付项目位于 `D:\WorkBuddyWorkspace\PartyLedger`，绿色产物位于 `D:\WorkBuddyWorkspace\PartyLedger\src\PartyLedger\bin\x86\Release\`。
+- **覆盖范围**：计划 §14.2 的 A1–A20、B21–B30、C31–C40、D41–D49、E50–E56 共 56 组全部自动化覆盖。实际 68 个测试方法 = A 组 20 + B/C 组 20 + D 组 Excel 8 + D49 Word 10 + E 组安全/备份 6 + E56 STA 冒烟 1 + 主程序回归 2 + 高 DPI 回归 1（T57）。测试使用独立临时目录与临时 SQLite 库；恢复测试以可注入回调代替真实重启。
 - 完整命令、耗时、Release 自检、两次干净启动的日志与数据库核验结果见[验证记录](docs/验证记录.md)。
 
 测试覆盖（按计划 §14.2 编号）：
@@ -97,6 +97,7 @@ $vstest  = 'D:\Microsoft Visual Studio\18\Community\Common7\IDE\Extensions\TestP
 | C | 31–40 | 两账余额、超结余、分类、年度结余指标与导出数据 | `TestBC_ActivityFundTests.cs` |
 | D | 41–49 | Excel 各工作簿/工作表列头、党员导入预览与错误、Word 双版式与字体 | `TestD_ExcelWordTests.cs`、`D_Word_WordExportTests.cs` |
 | E | 50–56 | 备份命名/清理/校验/恢复、日志清理与脱敏、红线静态检查、7 页与对话框 STA 冒烟 | `TestE_BackupUiTests.cs`、`E_UiSmokeTests.cs` |
+| 补充（高 DPI） | T57 | 200% 缩放下只缩放一次、表格行高/表头、固定列与主窗体控件尺寸回归 | `F_HighDpiUiTests.cs` |
 
 ## 6. 发布与 Win7 交付
 
@@ -107,8 +108,9 @@ $vstest  = 'D:\Microsoft Visual Studio\18\Community\Common7\IDE\Extensions\TestP
 
 ### 6.1 本次交付验证记录
 
-- **Release x86**：`build.cmd -RunTests -NoPause` 完成 Release x86 构建、交付自检与测试（exit 0），`PartyLedger.exe` 721,408 字节，生成时间 2026-12-26 20:39:29；PE Machine=0x014C、目标框架 v4.8；`verify-release.ps1 -Platform x86` 的 20 项必需文件、绑定重定向、PerMonitorV2 与 Win7 manifest 检查全部通过。
-- **Release x64**：`build.cmd -BuildX64 -NoPause` 构建成功（exit 0），`PartyLedger.exe` 720,896 字节，生成时间 2026-12-26 20:39:24；PE Machine=0x8664、目标框架 v4.8；`verify.cmd x64` 的 20 项文件与配置检查全部通过。
+- **Release x86（高 DPI 修复后）**：`build.cmd -RunTests -NoPause` 完成 Release x86 构建、交付自检与测试（exit 0），`PartyLedger.exe` 722,432 字节，生成时间 2026-12-26 21:18:42；PE Machine=0x014C、目标框架 v4.8；`verify-release.ps1 -Platform x86` 的 20 项必需文件、绑定重定向、PerMonitorV2 与 Win7 manifest 检查全部通过。
+- **Release x64（高 DPI 修复后）**：`build.cmd -BuildX64 -RunTests -NoPause` 构建成功（exit 0），`PartyLedger.exe` 721,920 字节，生成时间 2026-12-26 21:18:45；PE Machine=0x8664、目标框架 v4.8；`verify.cmd x64` 的 20 项文件与配置检查全部通过。
+- **高分辨率验证**：在 Windows 11、系统缩放 200% 的真实进程（`ProcessDpiAwareness=PerMonitorV2`、`Dpi=192`）中逐页构造主窗体并 `DrawToBitmap` 比对，修复标题栏/正文清晰度、首页卡片截断、表格行高和表头、固定列、设置输入框宽度及底部状态栏的问题；T57 锁定关键度量。筛选栏在 200% 下允许自动换行，支委会页较窄的关联经费表保留横向滚动。
 - **干净目录首启（Release x86 最终产物，24 个文件、32,186,906 字节）**：复制到 `%TEMP%\PartyLedger-CleanVerify` 后启动，标题为“党员台账管理系统”、进程存活且响应；未出现 `Attachments` 目录，未生成自动备份。`Data\party.db` 139,264 字节，`PRAGMA integrity_check=ok`、`user_version=1`、10 张业务表；预置 `AppSetting=23`、`ActivityTypeDict=9`、`FundCategory=22`，其余业务表均 0 行。日志包含目标框架、`64bit进程 = False`、干净目录 `BaseDir`、“数据库初始化完成，user_version=1”“首次新建数据库跳过自动备份”“主窗体显示，应用启动完成”，WARN/ERROR/FATAL 为 0。
 - **干净目录第二次启动**：`Backup\auto_20261226_204044.db` 自动生成（139,264 字节，`integrity_check=ok`、`user_version=1`）；日志记录创建自动备份成功及主窗体启动完成，WARN/ERROR/FATAL 为 0。两次验证后均按准确 PID 结束测试进程。
 - **验证边界**：本机未对真实 Windows 7 SP1 或 Microsoft Office/WPS 图形界面做人工验收；导出由 OpenXML/ClosedXML 解析与结构断言验证。干净目录验证确认启动、目录、种子库、日志和自动备份，未进行逐页人工点击走查。
